@@ -1,0 +1,899 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gestão Financeira - Eduardo Esser</title>
+
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Finanças">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Gestão Financeira Pessoal - Controle completo de suas finanças">
+    
+    <!-- PWA Manifest (inline) -->
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiR2VzdMOjbyBGaW5hbmNlaXJhIiwic2hvcnRfbmFtZSI6IkZpbmFuw6dhcyIsInN0YXJ0X3VybCI6Ii4vIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2YxZjVmOSIsInRoZW1lX2NvbG9yIjoiIzNiODJmNiIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUIzYVdSMGFEMGlNVEkzTWlJZ2FHVnBaMmgwUFNJeE1qY3lJaUIyYVdWM1FtOTRQU0l3SURBZ01USTNNaUF4TWpjeUlpQm1hV3hzUFNKdWIyNWxJaUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lQanh5WldOMElIZHBaSFJvUFNJeE1qY3lJaUJvWldsbmFIUTlJakV5TnpJaUlITjBlV3hsUFNKbWFXeHNPaU16UVRkRU4wTWlMejQ4ZEdWNGRDQjRQU0kxTUNVaUlIazlJalV3SlNJZ1pHOXRhVzVoYm5RdFltRnpaV3hwYm1VOUltMXBaR1JzWlNJZ2RHVjRkVzFoYm1SbGNpQm1hV3hzUFNJalptWm1abVptWm1abVptWm1abVptWnpKbVptWm1abVptWm1abVptWm1abVptWm1aVjl6YjI1RGIyMXdJaUI1UFNJMU5TSWdabTl1ZEMxemFYcGxQU0kwTUNJZ1ptbHNiRDBpSXpOQ09ESkdOaUl2UGp4d1lYUm9JR1E5SWsweE1qVmhZeTk0Ynp4d1lYUm9JR1E5SWsweE1qVmtZMjVoYldVNklEUXpNQ0lnYzJsNlpUb3lNREF2TUNJZ2NqMGlORFF1TnpVc0lDQWdabTl1ZEMxemFYcGxQU0l4TURBdU5qVWdabTl1ZEMxemFYcGxQU0l4TURBdU5qVWdabTl1ZEMxemFYcGxQU0l4TURBdU5qVWdabTl1ZEMxemFYcGxQU0l4TURBdU5qVWdabTl1ZEMxemFYcGxQU0kwTUNJZ2MzUnliMnRsTFhkcFpIUm9QU0l4TURBdU5qVWdabTl1ZEMxemFYcGxQU0l5TnpBdU5qVWdabTl1ZEMxemFYcGxQU0l4TURBdU5qVWdabTl1ZEMxemFYcGxQU0l4TURBdU5qVWdabTl1ZEMxemFYcGxQU0l4TURBdU5qVXdZWEJ3TG1ScFoyVWlJSFJsZUhRdFlXNWphRzl5UFNKdGFXUmtiR1VpUG1ZOEwzUmxlSFErUEM5emRtYysiLCJzaXplcyI6IjUxMng1MTIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0=">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Chart.js - deferred for performance -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    
+    <!-- SheetJS - deferred for performance -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js" defer></script>
+
+</head>
+<body>
+    <script src="function.js"></script>
+    <!-- PULL TO REFRESH INDICATOR -->
+    <div class="pull-indicator" id="pullIndicator">
+        <i class="fas fa-sync-alt"></i>
+    </div>
+    
+    <!-- ========================================
+         FAB BUTTON (Floating Action Button)
+    ======================================== -->
+    <button class="fab-button" onclick="openModal()" title="Nova Transação">
+        <i class="fas fa-plus"></i>
+    </button>
+    
+    <!-- ========================================
+         HEADER
+    ======================================== -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="header-brand">
+                <div class="header-logo">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="header-title">
+                    <h1>Gestão Financeira Completa</h1>
+                    <p>Eduardo Esser • Controle Total</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Alternar tema">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+
+                 <!-- COLE O RELÓGIO AQUI -->
+                <div id="clockMini" class="clock-mini" aria-label="Relógio">
+                    <div class="ring" data-unit="h">
+                    <span class="num" id="clkH">--</span>
+                    <span class="lbl">H</span>
+                    </div>
+                    <div class="ring" data-unit="m">
+                    <span class="num" id="clkM">--</span>
+                    <span class="lbl">M</span>
+                    </div>
+                    <div class="ring" data-unit="s">
+                    <span class="num" id="clkS">--</span>
+                    <span class="lbl">S</span>
+                    </div>
+                </div>
+                
+                <div class="period-selector">
+                    <button class="period-btn active" data-period="mensal" onclick="setPeriod('mensal')">Mensal</button>
+                    <button class="period-btn" data-period="semanal" onclick="setPeriod('semanal')">Semanal</button>
+                    <button class="period-btn" data-period="anual" onclick="setPeriod('anual')">Anual</button>
+                </div>
+                
+                <div class="month-nav">
+                    <button class="month-nav-btn" onclick="prevMonth()" title="Mês anterior">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span class="month-display" id="monthDisplay">Abril 2024</span>
+                    <button class="month-nav-btn" onclick="nextMonth()" title="Próximo mês">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                
+                <button class="btn btn-outline btn-sm" onclick="openReportModal()">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Relatório</span>
+                </button>
+                
+                <button class="btn btn-outline btn-sm" onclick="exportBackup()">
+                    <i class="fas fa-download"></i>
+                    <span>Backup</span>
+                </button>
+                
+                <label class="btn btn-outline btn-sm" style="cursor: pointer; margin: 0;">
+                    <i class="fas fa-upload"></i>
+                    <span>Restaurar</span>
+                    <input type="file" accept=".json" onchange="importBackup(event)" style="display: none;">
+                </label>
+                
+                <button class="btn btn-primary btn-sm" onclick="exportToXLSX()">
+                    <i class="fas fa-file-excel"></i>
+                    <span>XLSX</span>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- ========================================
+         MAIN
+    ======================================== -->
+    <main class="main">
+        <!-- Health Score Banner -->
+        <div class="health-banner" id="healthBanner">
+            <!-- Via JS -->
+        </div>
+        
+        <!-- Stats Grid -->
+        <section class="stats-grid" id="statsGrid">
+            <!-- Via JS -->
+        </section>
+        
+        <!-- Tabs -->
+        <div class="tabs-wrapper">
+            <nav class="tabs-nav">
+                <button class="tab-btn active" data-tab="dashboard">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="tab-btn" data-tab="transacoes">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transações</span>
+                </button>
+                <button class="tab-btn" data-tab="calendario">
+                    <i class="fas fa-calendar-days"></i>
+                    <span>Calendário</span>
+                </button>
+                <button class="tab-btn" data-tab="orcamento">
+                    <i class="fas fa-bullseye"></i>
+                    <span>Orçamento</span>
+                </button>
+                <button class="tab-btn" data-tab="metas">
+                    <i class="fas fa-piggy-bank"></i>
+                    <span>Metas</span>
+                </button>
+                <button class="tab-btn" data-tab="recorrentes">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Recorrentes</span>
+                </button>
+                <button class="tab-btn" data-tab="anual">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Resumo Anual</span>
+                </button>
+                <button class="tab-btn" data-tab="meses">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Meses</span>
+                </button>
+                <button class="tab-btn" data-tab="progresso">
+                    <i class="fas fa-hourglass-half"></i>
+                    <span>Progresso do Mês</span>
+                </button>
+            </nav>
+        </div>
+        
+        <div class="tab-content active" id="tab-dashboard">
+
+        <!-- Resumo Financeiro -->
+        <div class="finance-summary-grid">
+            <div class="summary-card income">
+                <div class="summary-card-top">
+                    <span class="summary-label">Receitas</span>
+                    <i class="fas fa-arrow-trend-up"></i>
+                </div>
+                <div class="summary-value" id="summaryReceitas">R$ 0,00</div>
+                <div class="summary-bar">
+                    <div class="summary-bar-fill income" id="summaryReceitasBar"></div>
+                </div>
+                <div class="summary-foot" id="summaryReceitasFoot">--</div>
+            </div>
+
+            <div class="summary-card expense">
+                <div class="summary-card-top">
+                    <span class="summary-label">Despesas</span>
+                    <i class="fas fa-arrow-trend-down"></i>
+                </div>
+                <div class="summary-value" id="summaryDespesas">R$ 0,00</div>
+                <div class="summary-bar">
+                    <div class="summary-bar-fill expense" id="summaryDespesasBar"></div>
+                </div>
+                <div class="summary-foot" id="summaryDespesasFoot">--</div>
+            </div>
+
+            <div class="summary-card invest">
+                <div class="summary-card-top">
+                    <span class="summary-label">Investimentos</span>
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="summary-value" id="summaryInvestimentos">R$ 0,00</div>
+                <div class="summary-bar">
+                    <div class="summary-bar-fill invest" id="summaryInvestimentosBar"></div>
+                </div>
+                <div class="summary-foot" id="summaryInvestimentosFoot">--</div>
+            </div>
+
+            <div class="summary-card balance">
+                <div class="summary-card-top">
+                    <span class="summary-label">Saldo</span>
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="summary-value" id="summarySaldo">R$ 0,00</div>
+                <div class="summary-bar">
+                    <div class="summary-bar-fill balance" id="summarySaldoBar"></div>
+                </div>
+                <div class="summary-foot" id="summarySaldoFoot">--</div>
+            </div>
+        </div>
+
+        <!-- Linha principal -->
+        <div class="grid-2 mt-4">
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-chart-line"></i> Saldo ao Longo do Mês</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container lg">
+                        <canvas id="monthlyEvolutionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-chart-donut"></i> Despesas por Categoria</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container lg">
+                        <canvas id="expensesDonutChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Linha analítica -->
+        <div class="grid-2 mt-4">
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-bars-progress"></i> Gastos por Categoria</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container lg">
+                        <canvas id="categoryBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-side-stack">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-heart-pulse"></i> Saúde Financeira</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="health-score">
+                            <div class="health-score-value" id="financialHealthValue">0%</div>
+                            <div class="health-score-label" id="financialHealthLabel">Aguardando dados</div>
+                        </div>
+
+                        <div class="health-progress">
+                            <div class="health-progress-fill" id="financialHealthBar"></div>
+                        </div>
+
+                        <div class="trend-box" id="financialTrendBox">
+                            Tendência: --
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-trophy"></i> Top Gastos do Mês</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="topCategoriesRanking" class="top-categories-list">
+                            <!-- Via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-lightbulb"></i> Insight do Mês</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="monthlyInsightBox" class="insight-box">
+                            Carregando insight...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+        
+        <!-- Tab: Transações -->
+        <div class="tab-content" id="tab-transacoes">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-exchange-alt"></i> Transações</h3>
+                    <button class="btn btn-primary btn-sm" onclick="openModal()">
+                        <i class="fas fa-plus"></i> Nova Transação
+                    </button>
+                </div>
+                
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <div class="search-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="search-input" id="filterSearch" placeholder="Buscar transações..." oninput="filterTransactionsDebounced()">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Tipo:</label>
+                        <select class="filter-select" id="filterTipo" onchange="renderTransactionsDebounced()">
+                            <option value="todos">Todos</option>
+                            <option value="receita">Receitas</option>
+                            <option value="despesa">Despesas</option>
+                            <option value="investimento">Investimentos</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Categoria:</label>
+                        <select class="filter-select" id="filterCategoria" onchange="renderTransactionsDebounced()">
+                            <option value="todos">Todas</option>
+                            <option value="Moradia">Moradia</option>
+                            <option value="Alimentação">Alimentação</option>
+                            <option value="Transporte">Transporte</option>
+                            <option value="Lazer">Lazer</option>
+                            <option value="Outros">Outros</option>
+                            <option value="Investimentos">Investimentos</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Ordenar:</label>
+                        <select class="filter-select" id="filterOrdem" onchange="renderTransactionsDebounced()">
+                            <option value="data-desc">Mais recentes</option>
+                            <option value="data-asc">Mais antigas</option>
+                            <option value="valor-desc">Maior valor</option>
+                            <option value="valor-asc">Menor valor</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="compact-toggle" title="Modo compacto">
+                            <input type="checkbox" id="compactModeToggle" onchange="toggleCompactMode()">
+                            <span class="compact-toggle-slider"></span>
+                            <span>Compacto</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="transactions-list" id="transactionsList">
+                    <!-- Via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Calendário -->
+        <div class="tab-content" id="tab-calendario">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-calendar-days"></i> Calendário Financeiro
+                    </h3>
+
+                    <div class="month-nav">
+                        <button class="month-nav-btn" onclick="prevMonthCalendar()" title="Mês anterior">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+
+                        <span class="month-display" id="calendarMonthDisplay">Mês Atual</span>
+
+                        <button class="month-nav-btn" onclick="nextMonthCalendar()" title="Próximo mês">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-body" style="padding: 0;">
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab: Orçamento -->
+        <div class="tab-content" id="tab-orcamento">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-bullseye"></i> Orçamento por Categoria</h3>
+                    <button class="btn btn-primary btn-sm" onclick="openBudgetModal()">
+                        <i class="fas fa-cog"></i> Configurar Limites
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="budget-section" id="budgetSection">
+                        <!-- Via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab: Metas -->
+        <div class="tab-content" id="tab-metas">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-piggy-bank"></i> Metas e Cofrinhos</h3>
+                    <button class="btn btn-primary btn-sm" onclick="openGoalModal()">
+                        <i class="fas fa-plus"></i> Nova Meta
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="goals-grid" id="goalsGrid">
+                        <!-- Via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab: Recorrentes -->
+        <div class="tab-content" id="tab-recorrentes">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-sync-alt"></i> Despesas Recorrentes</h3>
+                    <button class="btn btn-primary btn-sm" onclick="openRecurringModal()">
+                        <i class="fas fa-plus"></i> Nova Recorrência
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="recurring-list" id="recurringList">
+                        <!-- Via JS -->
+                    </div>
+                    
+                    <div class="recurring-summary" id="recurringSummary">
+                        <!-- Via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="tab-anual">
+
+        <!-- Header -->
+        <div class="annual-header">
+            <div class="annual-title">
+                <h2>
+                    <i class="fas fa-calendar-check"></i>
+                    Análise Anual
+                </h2>
+                <p>Visão completa de desempenho financeiro ao longo do ano</p>
+            </div>
+
+            <div class="annual-selector">
+                <select id="annualYearSelect" class="annual-year-select" onchange="renderAnnualView()">
+                    <!-- Via JS -->
+                </select>
+            </div>
+        </div>
+
+        <!-- Totais do Ano -->
+        <div class="annual-totals-grid" id="annualTotalsGrid">
+            <!-- Via JS -->
+        </div>
+
+        <!-- Comparativo Mensal -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Comparativo Mensal
+                </h3>
+            </div>
+
+            <div class="card-body">
+                <div class="chart-container lg">
+                    <canvas id="annualComparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detalhamento por Mês -->
+        <div class="annual-months-section">
+            <h3 class="section-title">
+                <i class="fas fa-calendar"></i>
+                Detalhamento por Mês
+            </h3>
+
+            <div class="annual-months-grid" id="annualMonthsGrid">
+                <!-- Via JS -->
+            </div>
+        </div>
+
+    </div>
+        
+        <!-- Tab: Meses -->
+        <div class="tab-content" id="tab-meses">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-calendar-alt"></i> Gerenciar Meses</h3>
+                    <button class="btn btn-outline btn-sm" onclick="clearAllData()">
+                        <i class="fas fa-trash"></i> Limpar Tudo
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="months-grid" id="monthsGrid">
+                        <!-- Via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab: Progresso do Mês -->
+                <!-- Tab: Progresso do Mês -->
+        <div class="tab-content" id="tab-progresso">
+            <div class="month-progress-wrapper">
+                <div class="month-progress-card">
+                    <div class="month-progress-header">
+                        <h3 class="month-progress-title">
+                            <i class="fas fa-hourglass-half"></i>
+                            Progresso do Tempo
+                        </h3>
+                        <p class="month-progress-subtitle">
+                            Acompanhe o avanço do período atual com animação, meta de data e cálculo salvo automaticamente.
+                        </p>
+                    </div>
+
+                    <div class="month-progress-toolbar">
+                        <div class="month-progress-modes">
+                            <button class="progress-mode-btn active" data-progress-mode="mensal" onclick="setProgressMode('mensal')">
+                                Mensal
+                            </button>
+                            <button class="progress-mode-btn" data-progress-mode="semanal" onclick="setProgressMode('semanal')">
+                                Semanal
+                            </button>
+                            <button class="progress-mode-btn" data-progress-mode="personalizado" onclick="setProgressMode('personalizado')">
+                                Personalizado
+                            </button>
+                        </div>
+
+                        <div class="month-progress-custom" id="customProgressControls">
+                            <label for="progressTargetDate" class="form-label" style="margin-bottom: .4rem;">Data-alvo</label>
+                            <div class="month-progress-custom-row">
+                                <input type="date" id="progressTargetDate" class="form-input">
+                                <button class="btn btn-primary btn-sm" onclick="applyCustomProgressDate()">
+                                    <i class="fas fa-check"></i> Aplicar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="month-progress-body" id="monthProgressContent">
+                        <!-- Via JS -->
+                    </div>
+                </div>
+            </div>
+</div>
+    </main>
+    
+    <!-- ========================================
+         MODAL: TRANSAÇÃO
+    ======================================== -->
+    <div class="modal-overlay" id="transactionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="txModalTitle">
+                    <i class="fas fa-plus-circle"></i> Nova Transação
+                </h3>
+                <button class="modal-close" onclick="closeModal('transactionModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="transactionForm" onsubmit="saveTransaction(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="txId" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Descrição</label>
+                        <input type="text" class="form-input" id="txDescricao" placeholder="Ex: Aluguel, Salário..." list="recentDescriptions" required>
+                        <datalist id="recentDescriptions"></datalist>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Tipo</label>
+                        <div class="tipo-buttons">
+                            <button type="button" class="tipo-btn receita active" data-tipo="receita" onclick="setTxTipo('receita')">
+                                <i class="fas fa-arrow-up"></i> Receita
+                            </button>
+                            <button type="button" class="tipo-btn despesa" data-tipo="despesa" onclick="setTxTipo('despesa')">
+                                <i class="fas fa-arrow-down"></i> Despesa
+                            </button>
+                            <button type="button" class="tipo-btn investimento" data-tipo="investimento" onclick="setTxTipo('investimento')">
+                                <i class="fas fa-chart-line"></i> Invest.
+                            </button>
+                        </div>
+                        <input type="hidden" id="txTipo" value="receita">
+                    </div>
+                    
+                    <div class="form-group" id="categoriaGroup">
+                        <label class="form-label">Categoria</label>
+                        <select class="form-select" id="txCategoria" onchange="updateRecentDescriptions()">
+                            <option value="">Selecione...</option>
+                            <option value="Moradia">🏠 Moradia</option>
+                            <option value="Alimentação">🍽️ Alimentação</option>
+                            <option value="Transporte">🚗 Transporte</option>
+                            <option value="Lazer">🎮 Lazer</option>
+                            <option value="Outros">📦 Outros</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">Valor (R$)</label>
+                            <input type="number" class="form-input" id="txValor" step="0.01" min="0.01" placeholder="0,00" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Data</label>
+                            <input type="date" class="form-input" id="txData" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nota / Observação <span style="color: var(--text-muted); font-weight: 400;">(opcional)</span></label>
+                        <textarea class="form-textarea" id="txNota" placeholder="Adicione uma nota ou observação sobre esta transação..." rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('transactionModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+        <div class="modal-overlay day-transactions-modal" id="dayTransactionsModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="dayTransactionsTitle">
+                        <i class="fas fa-calendar-day"></i> Transações do Dia
+                    </h3>
+                    <button class="modal-close" onclick="closeModal('dayTransactionsModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="dayTransactionsContent"></div>
+                </div>
+
+                <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:0.75rem; padding: 1rem 1.5rem 1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('dayTransactionsModal')">
+                        Fechar
+                    </button>
+                    <button type="button" class="btn btn-primary" id="dayTransactionsAddBtn">
+                        Nova transação neste dia
+                    </button>
+                </div>
+            </div>
+        </div>
+    
+    <!-- ========================================
+         MODAL: ORÇAMENTO
+    ======================================== -->
+    <div class="modal-overlay" id="budgetModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-cog"></i> Configurar Orçamentos</h3>
+                <button class="modal-close" onclick="closeModal('budgetModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="budgetFormBody">
+                <!-- Via JS -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('budgetModal')">Cancelar</button>
+                <button type="button" class="btn btn-success" onclick="saveBudgets()">
+                    <i class="fas fa-check"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ========================================
+         MODAL: META
+    ======================================== -->
+    <div class="modal-overlay" id="goalModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="goalModalTitle">
+                    <i class="fas fa-piggy-bank"></i> Nova Meta
+                </h3>
+                <button class="modal-close" onclick="closeModal('goalModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="goalForm" onsubmit="saveGoal(event)">
+                <input type="hidden" id="goalId" value="">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label required">Nome da Meta</label>
+                        <input type="text" class="form-input" id="goalNome" placeholder="Ex: Viagem de Férias" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">Valor da Meta (R$)</label>
+                            <input type="number" class="form-input" id="goalTarget" step="0.01" min="1" placeholder="0,00" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Valor Atual (R$)</label>
+                            <input type="number" class="form-input" id="goalCurrent" step="0.01" min="0" placeholder="0,00" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Prazo</label>
+                            <input type="date" class="form-input" id="goalDeadline">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ícone</label>
+                            <select class="form-select" id="goalIcon">
+                                <option value="🏖️">🏖️ Viagem</option>
+                                <option value="🚗">🚗 Carro</option>
+                                <option value="💰">💰 Reserva</option>
+                                <option value="📱">📱 Eletrônicos</option>
+                                <option value="🏠">🏠 Casa</option>
+                                <option value="🎓">🎓 Educação</option>
+                                <option value="💎">💎 Outros</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('goalModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- ========================================
+         MODAL: RECORRENTE
+    ======================================== -->
+    <div class="modal-overlay" id="recurringModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="recurringModalTitle">
+                    <i class="fas fa-sync-alt"></i> Nova Despesa Recorrente
+                </h3>
+                <button class="modal-close" onclick="closeModal('recurringModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="recurringForm" onsubmit="saveRecurring(event)">
+                <input type="hidden" id="recurringId" value="">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label required">Descrição</label>
+                        <input type="text" class="form-input" id="recurringDescricao" placeholder="Ex: Aluguel, Netflix..." required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">Valor (R$)</label>
+                            <input type="number" class="form-input" id="recurringValor" step="0.01" min="0.01" placeholder="0,00" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Dia de Vencimento</label>
+                            <input type="number" class="form-input" id="recurringDia" min="1" max="28" placeholder="Ex: 10" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Categoria</label>
+                        <select class="form-select" id="recurringCategoria" required>
+                            <option value="">Selecione...</option>
+                            <option value="Moradia">🏠 Moradia</option>
+                            <option value="Alimentação">🍽️ Alimentação</option>
+                            <option value="Transporte">🚗 Transporte</option>
+                            <option value="Lazer">🎮 Lazer</option>
+                            <option value="Outros">📦 Outros</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('recurringModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- ========================================
+         MODAL: DEPÓSITO META
+    ======================================== -->
+    <div class="modal-overlay" id="depositModal">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-plus-circle"></i> Depositar na Meta</h3>
+                <button class="modal-close" onclick="closeModal('depositModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="depositForm" onsubmit="makeDeposit(event)">
+                <input type="hidden" id="depositGoalId" value="">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Meta</label>
+                        <input type="text" class="form-input" id="depositGoalName" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required">Valor do Depósito (R$)</label>
+                        <input type="number" class="form-input" id="depositValue" step="0.01" min="0.01" placeholder="0,00" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('depositModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Depositar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- ========================================
+         TOAST CONTAINER
+    ======================================== -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- BOTTOM NAVIGATION (Mobile) -->
+    <nav class="bottom-nav" id="bottomNav">
+        <button class="bottom-nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+        </button>
+        <button class="bottom-nav-item" data-tab="calendario" onclick="switchTab('calendario')">
+            <i class="fas fa-calendar-days"></i>
+            <span>Calendário</span>
+        </button>
+        <button class="bottom-nav-item" data-tab="transacoes" onclick="switchTab('transacoes')">
+            <i class="fas fa-exchange-alt"></i>
+            <span>Transações</span>
+        </button>
+        <button class="bottom-nav-item add-btn" onclick="openModal()">
+            <i class="fas fa-plus"></i>
+        </button>
+        <button class="bottom-nav-item" data-tab="orcamento" onclick="switchTab('orcamento')">
+            <i class="fas fa-bullseye"></i>
+            <span>Orçamento</span>
+        </button>
+        <button class="bottom-nav-item" data-tab="anual" onclick="switchTab('anual')">
+            <i class="fas fa-calendar-check"></i>
+            <span>Anual</span>
+        </button>
+    </nav>
+    
+    <!-- ========================================
+         FOOTER
+    ======================================== -->
+    <footer class="footer">
+        <p>© 2026 Gestão Financeira Completa • <a href="#" onclick="clearAllData(); return false;">Limpar todos os dados</a></p>
+    </footer>
+</body>
+</html>
