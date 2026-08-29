@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Gestão Financeira Completa
 
 Aplicativo web de **finanças pessoais** para controlar receitas, despesas, investimentos, orçamentos, metas e recorrências — tudo no navegador, sem backend obrigatório.
